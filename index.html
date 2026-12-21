@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090f">
+<title>AUSTRA AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#09090f;color:#f5f5fa;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ min-height:100vh;
+}
+.app{max-width:850px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+header{
+ height:68px;padding:0 20px;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid #252531;
+ position:sticky;top:0;background:#09090f;z-index:2
+}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:750;letter-spacing:1px}
+.logo-icon{
+ width:37px;height:37px;border-radius:12px;
+ background:linear-gradient(135deg,#7667ff,#a855f7);
+ display:grid;place-items:center;font-size:21px
+}
+.header-btn,.new-chat{
+ border:1px solid #30303d;background:#171721;color:white;
+ padding:10px 14px;border-radius:12px;font-size:13px
+}
+main{flex:1;padding:35px 20px 120px}
+.welcome{text-align:center;margin:75px auto 35px}
+.welcome-icon{
+ width:65px;height:65px;margin:auto auto 20px;border-radius:22px;
+ background:linear-gradient(135deg,#7667ff,#a855f7);
+ display:grid;place-items:center;font-size:31px
+}
+h1{font-size:30px;margin:0 0 12px}
+.subtitle{color:#9292a4;font-size:15px}
+.suggestions{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;max-width:550px;margin:30px auto
+}
+.suggestion{
+ text-align:left;padding:16px;background:#14141e;
+ color:#e5e5ed;border:1px solid #292938;
+ border-radius:15px;font-size:14px
+}
+.suggestion span{display:block;color:#9292a4;margin-top:7px;font-size:12px}
+.messages{max-width:650px;margin:auto}
+.message{margin:18px 0;display:flex}
+.message.user{justify-content:flex-end}
+.bubble{
+ max-width:85%;padding:14px 17px;border-radius:17px;
+ line-height:1.55;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.user .bubble{background:#6756db;color:white;border-bottom-right-radius:5px}
+.bot .bubble{background:#171721;border:1px solid #292938;border-bottom-left-radius:5px}
+.composer-wrap{
+ position:fixed;bottom:0;left:0;right:0;padding:15px 18px 25px;
+ background:linear-gradient(transparent,#09090f 25%);
+}
+.composer{
+ max-width:700px;margin:auto;background:#171721;
+ border:1px solid #353545;border-radius:19px;padding:10px;
+ display:flex;align-items:flex-end;gap:8px
+}
+textarea{
+ flex:1;resize:none;max-height:130px;min-height:42px;
+ background:transparent;border:0;outline:none;color:white;
+ font:15px Arial;padding:12px
+}
+textarea::placeholder{color:#858597}
+.send{
+ width:43px;height:43px;border:0;border-radius:13px;
+ background:#7667ff;color:white;font-size:21px
+}
+.send:disabled{opacity:.5}
+.tools{max-width:700px;margin:8px auto 0;text-align:center;color:#77778b;font-size:11px}
+@media(max-width:500px){
+ main{padding:20px 15px 130px}
+ .welcome{margin-top:65px}
+ h1{font-size:26px}
+ .suggestions{gap:8px}
+ .suggestion{padding:13px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo"><div class="logo-icon">✳</div>AUSTRA</div>
+ <button class="header-btn" onclick="newChat()">＋ Новый чат</button>
+</header>
+
+<main>
+ <section class="welcome" id="welcome">
+  <div class="welcome-icon">✳</div>
+  <h1>Чем могу помочь?</h1>
+  <div class="subtitle">Добро пожаловать в AUSTRA AI</div>
+ </section>
+
+ <section class="suggestions" id="suggestions">
+  <button class="suggestion" onclick="quick('Помоги написать код')">⌘ Программирование<span>Помощь с кодом</span></button>
+  <button class="suggestion" onclick="quick('Напиши интересный текст')">✎ Написать текст<span>Идеи и творчество</span></button>
+  <button class="suggestion" onclick="quick('Объясни сложную тему простыми словами')">◇ Обучение<span>Объяснение сложных тем</span></button>
+  <button class="suggestion" onclick="quick('Придумай интересную идею')">✧ Идеи<span>Новые открытия</span></button>
+ </section>
+
+ <section class="messages" id="messages"></section>
+</main>
+
+<div class="composer-wrap">
+ <div class="composer">
+  <textarea id="prompt" rows="1" placeholder="Напиши сообщение AUSTRA..."></textarea>
+  <button class="send" id="send" onclick="sendMessage()">↑</button>
+ </div>
+ <div class="tools">AUSTRA AI · Первая версия</div>
+</div>
+</div>
+
+<script>
+const input=document.getElementById('prompt');
+const messages=document.getElementById('messages');
+
+function addMessage(text,type){
+ const row=document.createElement('div');
+ row.className='message '+type;
+ const bubble=document.createElement('div');
+ bubble.className='bubble';
+ bubble.textContent=text;
+ row.appendChild(bubble);
+ messages.appendChild(row);
+ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+ document.getElementById('welcome').style.display='none';
+ document.getElementById('suggestions').style.display='none';
+ addMessage(text,'user');
+ input.value='';
+ addMessage('Интерфейс AUSTRA готов. Подключение языковой модели будет следующим этапом.','bot');
+}
+
+function quick(text){
+ input.value=text;
+ sendMessage();
+}
+
+function newChat(){
+ messages.innerHTML='';
+ document.getElementById('welcome').style.display='';
+ document.getElementById('suggestions').style.display='';
+ input.value='';
+}
+
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+</script>
+</body>
+</html>
